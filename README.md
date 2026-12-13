@@ -55,6 +55,21 @@ Deterministic random streams and sampling for ExtendScript.
 **[ESUUID](https://github.com/thelabcorner/es-uuid)**  
 RFC 9562 UUID generation, parsing, and conversion for ExtendScript.
 
+**[ESENV](https://github.com/thelabcorner/es-env)**  
+Environment and capability detection for ExtendScript.
+
+**[ESPATH](https://github.com/thelabcorner/es-path)**  
+Deterministic Windows/POSIX path and RFC 8089 file-URI transformations.
+
+**[ESFS](https://github.com/thelabcorner/es-fs)**  
+Synchronous ExtendScript File/Folder I/O with explicit text, BINARY, and replacement semantics.
+
+**[ESHASH](https://github.com/thelabcorner/es-hash)**  
+CRC-32/ISO-HDLC and SHA-256 for byte strings and UTF-8 text.
+
+**[ESLOG](https://github.com/thelabcorner/es-log)**  
+Structured logging with bounded text and JSONL sinks.
+
 </td>
 <td width="50%" valign="top">
 
@@ -80,6 +95,9 @@ Native state and durable storage for Adobe tooling.
 
 **[COMTool](https://github.com/thelabcorner/COMTool)**  
 Guarded COM, ExtendScript, plug-in, and debugger automation for Adobe desktop apps.
+
+**ESsemble** <sub>coming soon</sub>  
+Typed framework, resolver, and composition layer for the ExtendScript toolkit.
 
 **ESOBF** <sub>coming soon</sub>  
 Obfuscation for hardened JSX distribution.
@@ -390,4 +408,72 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
 
 ---
 
+### PUBLIC SURFACE
+
+ESTIMER provides a monotonic, wrap-corrected microsecond timer for ExtendScript (ES3) that fixes $.hiresTimer quirks: the first read is engine startup time (discarded by prime()), each read is a delta (not a timestamp), the signed 32-bit counter wraps at ~35.8 min, and nested reads would otherwise corrupt outer measurements. It supplies one safe accumulator so now(), measureUs(), and stopwatches work anywhere, including inside each other.
+
+**Version and license**: 1.0.0, GPL-3.0-or-later.
+
+**Usage**
+
+```jsx
+#include "vendor-estimer.js"   // or $.evalFile("ESTIMER.jsx")
+
+ESTIMER.prime();               // once per engine; discards startup read
+var us = ESTIMER.now();        // absolute monotonic µs since prime
+var ms = ESTIMER.nowMs();      // now() / 1000
+var wall = ESTIMER.wallNow();  // Date.getTime() ms — use for spans >35 min
+
+var elapsed = ESTIMER.measureUs(function () {
+  // work to time
+});
+if (elapsed === null) { /* rejected */ }
+
+var med = ESTIMER.median(9, work);           // median of 9 valid samples (warmup=2)
+var sw = ESTIMER.stopwatch();
+sw.start();
+work();
+var run = sw.stop();                         // this run's µs
+var total = sw.elapsed();                    // cumulative
+
+ESTIMER.calibrate();                         // median read overhead (default n=100)
+ESTIMER.sleep(50);                           // calibrated; returns actual µs slept
+var s = ESTIMER.stats(ESTIMER.samples(9, work));
+```
+
+**API**
+
+- `prime()` — idempotent first-read discard and epoch base.
+- `now()` — absolute monotonic µs (wrap-corrected).
+- `nowMs()` — now() in ms.
+- `wallNow()` — Date.getTime() ms (long-span lane).
+- `epoch()` — µs since prime() (auto-primes).
+- `measureUs(fn, maxValidUs=1e8)` — validated delta or null.
+- `measureMs(fn, maxValidMs=1e5)` — same, in ms.
+- `samples(n, fn, {warmup=2, maxValidUs, minValidUs=0, collectRejected})` — array of valid µs; carries `.rejected` when requested.
+- `median(n, fn, opts)` / `best(n, fn, opts)` — median or min of valid samples (null if none valid).
+- `stopwatch()` — `{start(), stop()→µs, elapsed(), reset(), running}` (nesting-safe; double-start and stop-when-stopped are no-ops).
+- `calibrate(n=100)` — median read overhead µs (filters ≤10 ms deltas).
+- `sleep(ms)` — actual µs slept (busy-wait <25 ms; $.sleep+busy-wait ≥25 ms, never wakes early).
+- `stats(samples)` — `{count, min, max, mean, median, p95, p99, rejected}` (upper-median; n=0 or n=1 edge cases return zeros or the value).
+- `setSource(source?, {wrapPolicy?})`, `setWrapPolicy('correct'|'reject')`, `wrapPolicy()`, `lane()`, `describe()`, `constants()`.
+
+**Rejection reasons** (measureUs, samples): not-number, negative, zero, below-min, above-max. Throwing functions propagate; now() returns last value on read failure.
+
+**Limits**  
+MAX_VALID_US=100000000 (100 s), MAX_VALID_MS=100000, MIN_VALID_US=0, WRAP_PERIOD_US=4294967296, WRAP_POINT_US=2147483648, COARSE_THRESHOLD_MS=25. Accumulator authoritative only with reads at least once per ~35.8 min (multi-wrap unrecoverable — use wallNow). No auto-subtract of read overhead.
+
+**Formats**  
+- `vendor-estimer.js`: assigns `$.global.ESTIMER` (drop-in include).  
+- `ESTIMER.jsx`: bannerless IIFE defining `var ESTIMER`.  
+- `estimer-core.esm.mjs`: Node ESM (re-exports all functions).
+
+**Commands**  
+`npm run build`, `npm test`, `npm run typecheck`, `npm run fuzz`, `npm run benchmark`, `npm run live-verify`, `npm run verify`.
+
+**Unreleased changes** (toolkit matrix, package scripts, live-verify COM update) are not part of the released contract.
+
+---
+
 <p align="center"><small>ESTIMER: ExtendScript TIMER. Measured on the engine, safe across the wrap.</small></p>
+
