@@ -1,6 +1,11 @@
 <div align="center">
 
-# ESTIMER: Microsecond Timing for Adobe ExtendScript (ES3)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme-hero/hero-still.svg">
+  <img src="assets/readme-hero/hero.svg" alt="ESTIMER. Monotonic microsecond timing. A rotating precision clock with concentric calibrated tracks and a continuous sweep." width="100%">
+</picture>
+
+Microsecond Timing for Adobe ExtendScript (ES3)
 
 ## ExtendScript TIMER = E.S.TIMER
 
