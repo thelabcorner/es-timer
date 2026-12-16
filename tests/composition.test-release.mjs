@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {createHash} from 'node:crypto';
+const global="ESTIMER",pkg=JSON.parse(fs.readFileSync(new URL('../package.json',import.meta.url))),dist=new URL('../dist/',import.meta.url);
+const manifest=JSON.parse(fs.readFileSync(new URL(global+'.manifest.json',dist))),spec=manifest.libraries[0],bundle=fs.readFileSync(new URL(global+'.bundle.jsx',dist),'utf8');
+assert.equal(spec.id,pkg.name);assert.equal(spec.version,pkg.version);assert.equal(manifest.composer.version,'0.5.1');assert.equal(manifest.accel,null);assert.equal(manifest.payloads.length,0);
+assert.equal(createHash('sha256').update(fs.readFileSync(new URL(global+'.facade.jsx',dist))).digest('hex'),spec.artifact.sha256);
+const c=vm.createContext({});vm.runInContext('this.$={global:this,version:"4.0",os:"Windows",hiresTimer:1};this.app={name:"Adobe Illustrator",version:"31.0.1"};',c);
+const old={};for(const row of spec.activation.contract)old[row.name]=row.type==='function'?function(){}:{};c[global]=old;
+vm.runInContext(bundle,c);const fresh=c[global];assert.notEqual(fresh,old,'must not register an unpinned preexisting facade');
+assert.equal(c.ESPAK.libraryInfo(pkg.name).sha256,spec.artifact.sha256);
+assert.equal(typeof fresh.now(),'number');
+vm.runInContext(bundle,c);assert.equal(c[global],fresh,'repeat must preserve registered facade identity');
+delete c[global];vm.runInContext(bundle,c);assert.notEqual(c[global],fresh,'cleared facade must be reactivated');
+console.log(global+' pure manifest, stale-facade replacement, deduplication and recovery PASS');
