@@ -1,6 +1,6 @@
 {
   "name": "estimer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "ESTIMER — $.hiresTimer facade for Adobe ExtendScript (ES3): prime/now microsecond delta clock with 32-bit wrap protection, measureUs rejection protocol, stats/median, nesting-safe stopwatch, imprecision-aware sleep, and a wall-clock lane for long spans",
   "type": "module",
   "main": "dist/estimer-core.esm.mjs",
@@ -11,10 +11,11 @@
     "fuzz": "node tests/fuzz.mjs",
     "benchmark": "node tests/benchmark.mjs",
     "live-verify": "node tests/estimer-live-verify.mjs",
-    "estc:live-parse": "node ../extendscript-toolchain/bin/estc.mjs check dist/ESTIMER.jsx --no-target --live --launch && node ../extendscript-toolchain/bin/estc.mjs check dist/vendor-estimer.js --no-target --live --launch",
-    "verify": "npm run typecheck && npm run build && npm run test && npm run fuzz",
-    "release:gate": "npm run verify && npm run estc:live-parse && npm run live-verify",
-    "prepublishOnly": "npm run release:gate"
+    "verify": "npm run typecheck && npm run build && npm run test && npm run fuzz && npm run estc:static",
+    "release:gate": "npm run verify && npm run live-verify && node tests/estimer-live-verify.mjs --standalone && npm run pack:smoke",
+    "prepublishOnly": "npm run release:gate",
+    "estc:static": "node node_modules/extendscript-toolchain/bin/estc.mjs check dist/ESTIMER.jsx --no-target && node node_modules/extendscript-toolchain/bin/estc.mjs check dist/vendor-estimer.js --no-target",
+    "pack:smoke": "node tests/pack-smoke.mjs"
   },
   "files": [
     "dist/ESTIMER.jsx",
@@ -32,11 +33,16 @@
     "README.md",
     "LICENSE",
     "package.json",
-    "tsconfig.json"
+    "tsconfig.json",
+    "extendscript.estc.config.mjs",
+    "extendscript.vendor.estc.config.mjs",
+    "tests/vectors.ts",
+    "tests/pack-smoke.mjs"
   ],
   "devDependencies": {
     "esbuild": "^0.28.1",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "extendscript-toolchain": "https://codeload.github.com/thelabcorner/estc/tar.gz/861667cbd80ace5e41642cef7519167ce4c322a4"
   },
   "engines": {
     "node": ">=18.0.0"

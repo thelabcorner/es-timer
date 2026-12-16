@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 var ROOT = dirname(fileURLToPath(import.meta.url));
 var DIST = join(ROOT, 'dist');
 var ENTRY = join(ROOT, 'src', 'index.ts');
-var ESTC = join(ROOT, '..', 'extendscript-toolchain', 'bin', 'estc.mjs');
+var ESTC = process.env.ESTIMER_ESTC || join(ROOT, 'node_modules', 'extendscript-toolchain', 'bin', 'estc.mjs');
 
 mkdirSync(DIST, { recursive: true });
 

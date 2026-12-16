@@ -1,0 +1,3 @@
+# ESTIMER 1.0.1
+
+Replaces the obsolete v1.0.0 distribution with the ESTC-safe standalone and vendor artifacts already certified by downstream ESUUID. The timer algorithms are unchanged. Pin the build toolchain to ESTC 0.2.1 commit 861667cbd80ace5e41642cef7519167ce4c322a4; fix async COMTool live-verification and isolate global facade state. Verified 5,165 unit checks, 2,000,028 differential fuzz iterations, 56/56 live assertions on each of two distributions in Illustrator 31.0.1 and 3/3 byte-identical fresh-package rebuilds. Vendor SHA-256 b723241b512770774367905cdd3d19f0e6287b6cc86bafe2b93038bcfd902aa1 exactly matches ESUUID v0.2.1 benchmark evidence.

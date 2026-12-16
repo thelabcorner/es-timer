@@ -18,18 +18,19 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createLegacyComToolV2Runner } from '../../extendscript-toolchain/src/comtool-v2-compat.mjs';
+const {createComToolRunner}=await import(pathToFileURL(process.env.ESTIMER_COMTOOL_COMPAT || join(dirname(fileURLToPath(import.meta.url)), '..','..','extendscript-toolchain','src','comtool-compat.mjs')).href);
 
 var ROOT = dirname(fileURLToPath(import.meta.url));
 var PROJECT = join(ROOT, '..');
 var DIST = join(PROJECT, 'dist');
-var VENDOR = join(DIST, 'vendor-estimer.js');
-var COM = createLegacyComToolV2Runner();
-process.on('exit', function () { try { COM.close(); } catch (ignore) {} });
+var VENDOR = join(DIST, process.argv.includes('--standalone') ? 'ESTIMER.jsx' : 'vendor-estimer.js');
+var COM = createComToolRunner({leaseWaitMs:5000});
+try {
+
 
 if (!existsSync(VENDOR)) {
   console.error('live-verify: build first (npm run build) - ' + VENDOR + ' missing');
-  process.exit(1);
+  throw new Error('ESTIMER verification failed');
 }
 
 // ---- Node-side reference model (same vectors npm test validates) ------------
@@ -53,9 +54,9 @@ function numEq(a, b) {
   return false;
 }
 
-function runTool(args) {
+async function runTool(args) {
   try {
-    return COM.runText(args, { timeoutMs: 300000 });
+    return await COM.runText(args, { timeoutMs: 300000 });
   } catch (e) {
     return null;
   }
@@ -64,7 +65,7 @@ function runTool(args) {
 function skip(msg) {
   console.log('SKIP: ' + msg);
   console.log('live-verify: exit 2 (Illustrator/COM unavailable - engine probes are the evidence member\'s lane)');
-  process.exit(2);
+  process.exitCode=2; throw new Error(msg);
 }
 
 // ---- availability gate: status --no-launch -----------------------------------
@@ -72,7 +73,7 @@ function skip(msg) {
 // envelope (connect failure), or ok:true with `_error` markers inside the
 // result fields (e.g. "No running Illustrator.Application instance"). Both
 // are treated as unavailable -> SKIP (exit 2).
-var statusOut = runTool(['status', '--no-launch']);
+var statusOut = await runTool(['status', '--no-launch']);
 if (statusOut === null) {
   skip('Illustrator not reachable via COM (status --no-launch failed)');
 }
@@ -85,7 +86,7 @@ if (!statusEnv || !statusEnv.ok || !sv || errProbe) {
 }
 
 // ---- emit the engine probe -----------------------------------------------------
-var probeDir = join(process.env.TEMP || '', 'estimer-live');
+var probeDir = join(process.env.TEMP || '', 'estimer-live-' + process.pid);
 mkdirSync(probeDir, { recursive: true });
 var probePath = join(probeDir, 'estimer-live-battery.jsx');
 var vendorForProbe = VENDOR.replace(/\\/g, '/');
@@ -98,6 +99,7 @@ var probeSrc = [
   '// Isolate the verifier from a previously loaded/primed session facade. The',
   '// vendor intentionally preserves compatible globals in normal use, so a',
   '// long-lived COM Tool V2 session would otherwise inherit prior timer state.',
+  '(function(){var g=$.global,had=Object.prototype.hasOwnProperty.call(g,"ESTIMER"),prior=g.ESTIMER;try{',
   '$.global.ESTIMER = null;',
   '$.evalFile(File("' + vendorForProbe + '"));',
   'var EST = $.global.ESTIMER;',
@@ -180,12 +182,12 @@ var probeSrc = [
   '// calibrate (median read overhead)',
   'report.cal = EST.calibrate();',
   'report.describe1 = EST.describe();',
-  'report;'
+  'return report;}finally{if(had)g.ESTIMER=prior;else delete g.ESTIMER;}})();'
 ].join('\n');
 writeFileSync(probePath, probeSrc);
 
 console.log('live-verify: running vectors in Illustrator (' + (statusEnv.result.Version || '?') + ')...');
-var pyOut = runTool(['eval', '--file', probePath.replace(/\\/g, '/')]);
+var pyOut = await runTool(['eval', '--file', probePath.replace(/\\/g, '/')]);
 if (pyOut === null) {
   skip('COM eval failed - Illustrator/COM became unavailable during the run');
 }
@@ -316,3 +318,5 @@ function esbuildBin() {
   }
   return 'npx esbuild';
 }
+
+} finally { await COM.close(); }

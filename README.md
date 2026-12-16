@@ -411,3 +411,7 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
 ---
 
 <p align="center"><small>ESTIMER: ExtendScript TIMER. Measured on the engine, safe across the wrap.</small></p>
+
+## Release 1.0.1
+
+The current distribution is generated through pinned ESTC 0.2.1 source, without descriptor-based module helpers or persistent host prototype patches. The clock algorithms are unchanged. Both runtime artifacts are independently exercised in Illustrator by the live gate; use ESTIMER_COMTOOL_COMPAT to point at the COMTool-compatible runner when not in the sibling development layout. The vendor is byte-identical to the ESTIMER artifact used by ESUUID 0.2.1 benchmark evidence (SHA-256 b723241b512770774367905cdd3d19f0e6287b6cc86bafe2b93038bcfd902aa1).
