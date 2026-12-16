@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme-hero/hero-still.svg">
-  <img src="assets/readme-hero/hero.svg" alt="ESTIMER. Monotonic microsecond timing. A rotating precision clock with concentric calibrated tracks and a continuous sweep." width="100%">
+  <img src="assets/readme-hero/hero.svg" alt="ESTIMER. Monotonic microsecond timing. A timing span brackets a sample design construction. The stopwatch and measured interval indicator advance together, without representing benchmark data." width="100%">
 </picture>
 
 Microsecond Timing for Adobe ExtendScript (ES3)

@@ -2,7 +2,7 @@
   "repo": "es-timer",
   "title": "ESTIMER",
   "subtitle": "Monotonic microsecond timing.",
-  "description": "A rotating precision clock with concentric calibrated tracks and a continuous sweep.",
+  "description": "A timing span brackets a sample design construction. The stopwatch and measured interval indicator advance together, without representing benchmark data.",
   "versions": {
     "sieve": "15ce4ab6d9b5021e63f156a1c1683f36158a179f",
     "phasor": "00c45d604b15c9178000f2b9d264e4b5a2deba2d"
@@ -13,82 +13,77 @@
     1200,
     400
   ],
-  "duration": 8000,
+  "duration": 10000,
   "fps": 16,
-  "svgSha256": "a5c68b1be63dfeb1a5bbd07ebab7c14980a886368794504b780348c99cfac829",
-  "stillSha256": "0b43d07761c62b5ef7fd9366a57f516fd7d5d0213a428ce2f3a5c308eb3b378d",
+  "svgSha256": "bdc143f7fa4ad14a5a86aea066777f07952f4ca6ebb9aa182bbf0f2916c29f88",
+  "stillSha256": "5392b44e5e6ab114e92db10a685cbdc478541a4c51f19a956c9e77f223c24343",
   "sieveReport": {
-    "strategy": "dyadic",
+    "strategy": "hybrid",
     "objective": "playback",
-    "width": 216,
-    "height": 156,
-    "columns": 216,
-    "rows": 156,
-    "cells": 33696,
-    "intervals": 128,
-    "sampleCount": 4346784,
-    "durationMs": 8000,
+    "width": 320,
+    "height": 224,
+    "columns": 320,
+    "rows": 224,
+    "cells": 71680,
+    "intervals": 160,
+    "sampleCount": 11540480,
+    "durationMs": 10000,
     "fps": 16,
-    "bytes": 528020,
-    "staticCells": 24751,
-    "dynamicCells": 8945,
-    "changedCells": 18712,
+    "bytes": 362751,
+    "staticCells": 61822,
+    "dynamicCells": 9858,
+    "changedCells": 20070,
     "loopSeamCells": 0,
-    "cohorts": 1383,
-    "tracks": 254,
-    "paths": 255,
-    "geometryCopies": 16770,
-    "selectionScore": 1568404,
+    "cohorts": 232,
+    "tracks": 190,
+    "paths": 190,
+    "geometryCopies": 11677,
+    "selectionScore": 1140991,
     "candidateBytes": {
-      "frames": 1622133,
-      "cohorts": 582716,
-      "intervals": 574751,
-      "dyadic": 528020,
-      "hybrid": 528020
+      "cohorts": 325202,
+      "intervals": 326904,
+      "dyadic": 1616300,
+      "hybrid": 362751
     },
     "candidateMetrics": {
-      "frames": {
-        "bytes": 1622133,
-        "tracks": 1,
-        "paths": 2,
-        "geometryCopies": 59195,
-        "score": 6492628,
-        "peakVisibleTracks": 1
-      },
       "cohorts": {
-        "bytes": 582716,
-        "tracks": 1383,
-        "paths": 1384,
-        "geometryCopies": 8945,
-        "score": 6247484
+        "bytes": 325202,
+        "tracks": 232,
+        "paths": 232,
+        "geometryCopies": 9858,
+        "score": 1275474
       },
       "intervals": {
-        "bytes": 574751,
-        "tracks": 1314,
-        "paths": 1315,
-        "geometryCopies": 9737,
-        "score": 5956895,
-        "peakVisibleTracks": 257
+        "bytes": 326904,
+        "tracks": 230,
+        "paths": 230,
+        "geometryCopies": 10035,
+        "score": 1268984,
+        "peakVisibleTracks": 95
       },
       "dyadic": {
-        "bytes": 528020,
-        "tracks": 254,
-        "paths": 255,
-        "geometryCopies": 16770,
-        "score": 1568404,
-        "peakVisibleTracks": 7
+        "bytes": 1616300,
+        "tracks": 139,
+        "paths": 139,
+        "geometryCopies": 57670,
+        "score": 2185644,
+        "peakVisibleTracks": 6
       },
       "hybrid": {
-        "bytes": 528020,
-        "tracks": 254,
-        "paths": 255,
-        "geometryCopies": 16770,
-        "score": 1568404,
-        "peakVisibleTracks": 7
+        "bytes": 362751,
+        "tracks": 190,
+        "paths": 190,
+        "geometryCopies": 11677,
+        "score": 1140991,
+        "peakVisibleTracks": 68
       }
     },
-    "skippedCandidates": [],
-    "skipReasons": {},
+    "skippedCandidates": [
+      "frames"
+    ],
+    "skipReasons": {
+      "frames": "byte lower bound"
+    },
     "frameError": "zero at sampled grid states",
     "continuousError": "not certified"
   },
@@ -97,20 +92,111 @@
     "guarantee": "structural-under-preconditions-not-browser-certified",
     "effects": [
       {
-        "target": "timing-bead",
+        "target": "story-motion-1",
         "property": "cx",
         "lowering": "native-smil-scalar",
         "rule": "structural-equivalence-candidate",
         "browserVerification": "not-run"
       },
       {
-        "target": "timing-bead",
+        "target": "story-motion-1",
         "property": "cy",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-1",
+        "property": "opacity",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-2",
+        "property": "cx",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-2",
+        "property": "cy",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-2",
+        "property": "opacity",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-3",
+        "property": "width",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-4",
+        "property": "opacity",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-5",
+        "property": "x2",
+        "lowering": "native-smil-scalar",
+        "rule": "structural-equivalence-candidate",
+        "browserVerification": "not-run"
+      },
+      {
+        "target": "story-motion-5",
+        "property": "y2",
         "lowering": "native-smil-scalar",
         "rule": "structural-equivalence-candidate",
         "browserVerification": "not-run"
       }
     ],
-    "bytes": 1887
+    "bytes": 4912
+  },
+  "design": {
+    "revision": 4,
+    "language": "NCM Illustrator-inspired semantic workflow",
+    "conceptualNotProtocolTrace": true,
+    "semanticDescription": "A timing span brackets a sample design construction. The stopwatch and measured interval indicator advance together, without representing benchmark data.",
+    "artboard": [
+      320,
+      224
+    ],
+    "visibleText": "title and subtitle only",
+    "timeline": {
+      "in": [
+        0.07,
+        0.17
+      ],
+      "out": [
+        0.6,
+        0.73
+      ],
+      "event": [
+        0.17,
+        0.6
+      ],
+      "result": [
+        0.6,
+        0.83
+      ],
+      "clock": true
+    },
+    "proof": {
+      "measurement": "illustrative interval, not benchmark"
+    },
+    "stillPhase": 0.6375,
+    "cellPitch": 1
   }
 }
